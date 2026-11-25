@@ -1,4 +1,9 @@
-const API_URL = "https://proyecto-bd-cjn8.onrender.com";
+const API_URL = 
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.protocol === "file:"
+    ? "http://localhost:3000"
+    : "https://proyecto-bd-cjn8.onrender.com";
 
 // Elementos del DOM
 const listaProductos = document.getElementById("listaProductos");
@@ -341,6 +346,15 @@ if (btnVaciarMensajes) {
         `;
       }
     }
+  });
+}
+
+// Menú móvil responsive
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.getElementById("navLinks");
+if (navToggle && navLinks) {
+  navToggle.addEventListener("click", () => {
+    navLinks.classList.toggle("abierto");
   });
 }
 

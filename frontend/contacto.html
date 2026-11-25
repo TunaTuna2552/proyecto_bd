@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi Tienda — Contacto</title>
+  <title>MiTienda Tech — Contacto</title>
 
   <!-- Fuente moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,10 +19,20 @@
   <!-- ===== BARRA DE NAVEGACIÓN (NAVBAR) ===== -->
   <header class="navbar">
     <div class="contenedor nav-contenido">
-      <a href="index.html" class="logo"> Mi<strong>Tienda</strong></a>
-      <nav class="nav-links">
+      <a href="index.html" class="logo">Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span></a>
+
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
         <a href="index.html">Inicio</a>
-        <a href="index.html#productos">Productos</a>
+        <a href="productos.html">Productos</a>
+        <a href="resenas.html">Reseñas</a>
         <a href="contacto.html" class="activo">Contacto</a>
       </nav>
     </div>
