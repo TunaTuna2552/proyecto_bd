@@ -51,8 +51,9 @@
         <h2 id="tituloFormulario">Registrar Producto</h2>
 
         <form id="formularioProducto">
-          <!-- Campo oculto para almacenar el ID en caso de edición -->
+          <!-- Campo oculto para almacenar el ID y la URL actual de imagen en caso de edición -->
           <input type="hidden" id="productoId" value="" />
+          <input type="hidden" id="imagenUrlActual" value="" />
 
           <div class="campo">
             <label for="nombre">Nombre del producto:</label>
@@ -67,6 +68,18 @@
           <div class="campo">
             <label for="stock">Stock (cantidad):</label>
             <input type="number" id="stock" placeholder="Ej: 10" required />
+          </div>
+
+          <div class="campo">
+            <label for="imagenArchivo">Imagen del producto</label>
+            <input type="file" id="imagenArchivo" accept="image/*" class="input-archivo">
+            <small class="ayuda-campo">Puedes elegir una imagen de tu galeria</small>
+          </div>
+
+          <!--Contenedor de vista previa de la imagen seleccionada actual-->
+          <div id="contenedorVistaPrevia" class="vista-previa-contenedor" style="display: none;">
+            <img id="vistaPreviaImagen" src="" alt="Vista previa del producto">
+            <span id="textoVistaPrevia">Imagen seleccionada</span>
           </div>
 
           <div class="acciones-form">

@@ -1,31 +1,73 @@
-const API_URL = 
+const API_URL =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1" ||
   window.location.protocol === "file:"
     ? "http://localhost:3000"
-    : "https://proyecto-bd-cjn8.onrender.com";
+    : "https://proyecto-bd-3k8n.onrender.com";
 
 // Elementos del DOM
 const listaProductos = document.getElementById("listaProductos");
 const formulario = document.getElementById("formularioProducto");
 const productoId = document.getElementById("productoId");
+const imagenUrlActualInput = document.getElementById("imagenUrlActual");
 const nombreInput = document.getElementById("nombre");
 const precioInput = document.getElementById("precio");
 const stockInput = document.getElementById("stock");
+const imagenArchivoInput = document.getElementById("imagenArchivo");
+const contenedorVistaPrevia = document.getElementById("contenedorVistaPrevia");
+const vistaPreviaImagen = document.getElementById("vistaPreviaImagen");
+const textoVistaPrevia = document.getElementById("textoVistaPrevia");
 const btnGuardar = document.getElementById("btnGuardar");
 const btnCancelar = document.getElementById("btnCancelar");
 const tituloFormulario = document.getElementById("tituloFormulario");
-
-// Elementos del formulario y lista de mensajes de contacto
 const formContacto = document.getElementById("formularioContacto");
-const nombreContacto = document.getElementById("nombreContacto");
-const correoContacto = document.getElementById("correoContacto");
-const asuntoContacto = document.getElementById("asuntoContacto");
-const mensajeContacto = document.getElementById("mensajeContacto");
-const btnEnviarContacto = document.getElementById("btnEnviarContacto");
-const listaMensajesContacto = document.getElementById("listaMensajesContacto");
-const contadorMensajes = document.getElementById("contadorMensajes");
-const btnVaciarMensajes = document.getElementById("btnVaciarMensajes");
+
+// Guardamos los productos en memoria para cargarlos fácilmente al editar
+let productosMemoria = [];
+
+// Imagen SVG por defecto cuando un producto aún no tiene imagen subida a Cloudinary
+const IMAGEN_POR_DEFECTO =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="400" height="280" viewBox="0 0 400 280">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#1e3a8a"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="280" fill="url(#bg)"/>
+      <rect x="135" y="70" width="130" height="90" rx="10" fill="none" stroke="#60a5fa" stroke-width="4"/>
+      <line x1="175" y1="180" x2="225" y2="180" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+      <line x1="200" y1="160" x2="200" y2="180" stroke="#60a5fa" stroke-width="4"/>
+      <text x="200" y="220" font-family="Arial, sans-serif" font-size="15" fill="#93c5fd" text-anchor="middle">
+        MiTienda Tech — Sin imagen
+      </text>
+    </svg>
+  `);
+
+// Convertir un archivo seleccionado en <input type="file"> a cadena Base64
+function convertirArchivoABase64(archivo) {
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => resolve(lector.result);
+    lector.onerror = (error) => reject(error);
+    lector.readAsDataURL(archivo);
+  });
+}
+
+// Mostrar vista previa inmediata cuando el usuario escoge una imagen de su PC
+if (imagenArchivoInput) {
+  imagenArchivoInput.addEventListener("change", async (e) => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+
+    const base64 = await convertirArchivoABase64(archivo);
+    if (vistaPreviaImagen) vistaPreviaImagen.src = base64;
+    if (textoVistaPrevia) textoVistaPrevia.textContent = "Imagen seleccionada";
+    if (contenedorVistaPrevia) contenedorVistaPrevia.style.display = "flex";
+  });
+}
 
 // 1. Función para consultar los productos y mostrarlos en el DOM (READ)
 async function cargarProductos() {
@@ -34,27 +76,35 @@ async function cargarProductos() {
   try {
     const respuesta = await fetch(`${API_URL}/productos`);
     const productos = await respuesta.json();
+    productosMemoria = Array.isArray(productos) ? productos : [];
 
     listaProductos.innerHTML = "";
 
-    if (productos.length === 0) {
+    if (productosMemoria.length === 0) {
       listaProductos.innerHTML = "<p style='color: #64748b;'>No hay productos registrados.</p>";
       return;
     }
 
-    productos.forEach((producto) => {
+    productosMemoria.forEach((producto) => {
       const elemento = document.createElement("div");
       elemento.classList.add("producto");
 
+      const urlFoto = producto.imagen_url ? producto.imagen_url : IMAGEN_POR_DEFECTO;
+
       elemento.innerHTML = `
-        <div>
-          <h3>${producto.nombre}</h3>
-          <p class="producto-precio">Precio: $${producto.precio}</p>
-          <p>Stock: ${producto.stock} unidades</p>
+        <div class="producto-imagen-box">
+          <img src="${urlFoto}" alt="${producto.nombre}" class="producto-img" />
         </div>
-        <div class="acciones">
-          <button class="btn-editar" onclick="cargarEnFormulario(${producto.id}, '${producto.nombre}', ${producto.precio}, ${producto.stock})">Editar</button>
-          <button class="btn-eliminar" onclick="eliminarProducto(${producto.id})">Eliminar</button>
+        <div class="producto-cuerpo">
+          <div>
+            <h3>${producto.nombre}</h3>
+            <p class="producto-precio">Precio: $${producto.precio}</p>
+            <p>Stock: ${producto.stock} unidades</p>
+          </div>
+          <div class="acciones">
+            <button class="btn-editar" onclick="cargarEnFormulario(${producto.id})">Editar</button>
+            <button class="btn-eliminar" onclick="eliminarProducto(${producto.id})">Eliminar</button>
+          </div>
         </div>
       `;
 
@@ -66,11 +116,26 @@ async function cargarProductos() {
 }
 
 // 2. Cargar datos del producto en el formulario para editar (UPDATE - Paso 1)
-function cargarEnFormulario(id, nombre, precio, stock) {
-  productoId.value = id;
-  nombreInput.value = nombre;
-  precioInput.value = precio;
-  stockInput.value = stock;
+function cargarEnFormulario(id) {
+  const producto = productosMemoria.find((p) => p.id === id);
+  if (!producto) return;
+
+  productoId.value = producto.id;
+  nombreInput.value = producto.nombre;
+  precioInput.value = producto.precio;
+  stockInput.value = producto.stock;
+  if (imagenUrlActualInput) imagenUrlActualInput.value = producto.imagen_url || "";
+  if (imagenArchivoInput) imagenArchivoInput.value = "";
+
+  if (producto.imagen_url && contenedorVistaPrevia) {
+    if (vistaPreviaImagen) vistaPreviaImagen.src = producto.imagen_url;
+    if (textoVistaPrevia) {
+      textoVistaPrevia.textContent = "Imagen actual en Cloudinary (elige otra si deseas cambiar)";
+    }
+    contenedorVistaPrevia.style.display = "flex";
+  } else if (contenedorVistaPrevia) {
+    contenedorVistaPrevia.style.display = "none";
+  }
 
   tituloFormulario.textContent = "Editar Producto";
   btnGuardar.textContent = "Actualizar Producto";
@@ -80,8 +145,12 @@ function cargarEnFormulario(id, nombre, precio, stock) {
 
 // Cancelar edición y restaurar formulario
 function cancelarEdicion() {
+  if (!formulario) return;
   formulario.reset();
   productoId.value = "";
+
+  if (imagenUrlActualInput) imagenUrlActualInput.value = "";
+  if (contenedorVistaPrevia) contenedorVistaPrevia.style.display = "none";
   tituloFormulario.textContent = "Registrar Producto";
   btnGuardar.textContent = "Guardar Producto";
   btnCancelar.style.display = "none";
@@ -91,37 +160,56 @@ if (btnCancelar) {
   btnCancelar.addEventListener("click", cancelarEdicion);
 }
 
-// 3. Guardar o Actualizar según si hay un ID seleccionado (CREATE o UPDATE)
+// 3. Guardar o Actualizar producto (subiendo la imagen a Cloudinary si se seleccionó una)
 if (formulario) {
   formulario.addEventListener("submit", async (event) => {
-    event.preventDefault(); // Evitar que la página se recargue
+    event.preventDefault();
 
     const id = productoId.value;
-    const nombre = nombreInput.value;
+    const nombre = nombreInput.value.trim();
     const precio = precioInput.value;
     const stock = stockInput.value;
+    const imagen_url = imagenUrlActualInput ? imagenUrlActualInput.value : null;
+    const archivoSeleccionado = imagenArchivoInput?.files[0];
+
+    const textoOriginalBoton = btnGuardar.textContent;
 
     try {
-      if (id) {
-        // MODO ACTUALIZAR (PUT)
-        await fetch(`${API_URL}/productos/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre, precio, stock }),
-        });
-      } else {
-        // MODO CREAR (POST)
-        await fetch(`${API_URL}/productos`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre, precio, stock }),
-        });
+      btnGuardar.disabled = true;
+      btnGuardar.textContent = archivoSeleccionado ? "Subiendo imagen a Cloudinary..." : "Guardando...";
+
+      let imagenBase64 = null;
+      if (archivoSeleccionado) {
+        imagenBase64 = await convertirArchivoABase64(archivoSeleccionado);
       }
 
-      cancelarEdicion(); // Limpiar formulario y restaurar botones
-      cargarProductos(); // Refrescar la lista en pantalla
+      const respuesta = await fetch(id ? `${API_URL}/productos/${id}` : `${API_URL}/productos`, {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre,
+          precio,
+          stock,
+          imagen_url,
+          imagenBase64,
+        }),
+      });
+
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        alert("Aviso: " + (datos.mensaje || "No se pudo guardar el producto."));
+        return;
+      }
+
+      cancelarEdicion();
+      cargarProductos();
     } catch (error) {
       console.error("Error al guardar el producto:", error);
+      alert("Error de conexión con el servidor.");
+    } finally {
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = textoOriginalBoton;
     }
   });
 }
@@ -136,38 +224,44 @@ async function eliminarProducto(id) {
       method: "DELETE",
     });
 
-    // Si estábamos editando ese mismo producto, cancelamos la edición
-    if (productoId.value == id) {
+    if (productoId && productoId.value == id) {
       cancelarEdicion();
     }
 
-    cargarProductos(); // Refrescar la lista en pantalla
+    cargarProductos();
   } catch (error) {
     console.error("Error al eliminar producto:", error);
   }
 }
 
-// 5. Formulario de contacto (guardar en base de datos MySQL)
+const listaMensajes =
+  document.getElementById("listaMensajesContacto") || document.getElementById("listaMensajes");
+const contadorMensajes = document.getElementById("contadorMensajes");
+const btnVaciarMensajes = document.getElementById("btnVaciarMensajes");
+const btnRecargarMensajes = document.getElementById("btnRecargarMensajes");
+
+// 5. Formulario de contacto (envío a la base de datos vía API - POST /contacto)
 if (formContacto) {
   formContacto.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const nombre = nombreContacto ? nombreContacto.value.trim() : "";
-    const correo = correoContacto ? correoContacto.value.trim() : "";
-    const asunto = asuntoContacto ? asuntoContacto.value.trim() : "";
-    const mensaje = mensajeContacto ? mensajeContacto.value.trim() : "";
+    const nombreEl = document.getElementById("nombreContacto") || document.getElementById("contactoNombre");
+    const correoEl = document.getElementById("correoContacto") || document.getElementById("contactoEmail");
+    const asuntoEl = document.getElementById("asuntoContacto") || document.getElementById("contactoAsunto");
+    const mensajeEl = document.getElementById("mensajeContacto") || document.getElementById("contactoMensaje");
 
-    if (!nombre || !correo || !asunto || !mensaje) {
-      alert("Por favor completa todos los campos del formulario.");
-      return;
-    }
-
-    if (btnEnviarContacto) {
-      btnEnviarContacto.disabled = true;
-      btnEnviarContacto.textContent = "Enviando...";
-    }
+    const nombre = nombreEl ? nombreEl.value.trim() : "";
+    const correo = correoEl ? correoEl.value.trim() : "";
+    const asunto = asuntoEl ? asuntoEl.value.trim() : "";
+    const mensaje = mensajeEl ? mensajeEl.value.trim() : "";
+    const botonSubmit = formContacto.querySelector("button[type='submit']");
 
     try {
+      if (botonSubmit) {
+        botonSubmit.disabled = true;
+        botonSubmit.textContent = "Enviando...";
+      }
+
       const respuesta = await fetch(`${API_URL}/contacto`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -176,122 +270,95 @@ if (formContacto) {
 
       const datos = await respuesta.json();
 
-      if (!respuesta.ok) {
-        throw new Error(datos.mensaje || "Error al enviar el mensaje");
+      if (respuesta.ok) {
+        const avisoExito = document.getElementById("mensajeExito");
+        if (avisoExito) {
+          avisoExito.style.display = "block";
+          setTimeout(() => {
+            avisoExito.style.display = "none";
+          }, 5000);
+        }
+        alert(datos.mensaje || "¡Mensaje de contacto enviado con éxito!");
+        formContacto.reset();
+        cargarMensajes();
+      } else {
+        alert("Error al enviar mensaje: " + (datos.mensaje || "Ocurrió un problema"));
       }
-
-      const avisoExito = document.getElementById("mensajeExito");
-      if (avisoExito) {
-        avisoExito.style.display = "block";
-        setTimeout(() => {
-          avisoExito.style.display = "none";
-        }, 5000);
-      }
-
-      alert("¡Mensaje enviado y registrado en la base de datos con éxito!");
-      formContacto.reset();
-      cargarMensajesContacto(); // Refrescar la lista de mensajes inmediatamente
     } catch (error) {
-      console.error("Error al enviar el formulario de contacto:", error);
-      alert("Hubo un error al registrar el mensaje en la base de datos.");
+      console.error("Error al enviar mensaje de contacto:", error);
+      alert("No se pudo conectar con el servidor. Verifica que el backend esté encendido.");
     } finally {
-      if (btnEnviarContacto) {
-        btnEnviarContacto.disabled = false;
-        btnEnviarContacto.textContent = "Enviar Mensaje";
+      if (botonSubmit) {
+        botonSubmit.disabled = false;
+        botonSubmit.textContent = "Enviar Mensaje";
       }
     }
   });
 }
 
-// Función auxiliar para escapar texto y prevenir problemas con caracteres especiales (HTML)
-function escaparHTML(texto) {
-  if (!texto) return "";
-  const div = document.createElement("div");
-  div.textContent = texto;
-  return div.innerHTML;
-}
-
-// 6. Consultar los mensajes de contacto y mostrarlos en el DOM (READ)
-async function cargarMensajesContacto() {
-  if (!listaMensajesContacto) return;
+// 6. Consultar y mostrar los mensajes de contacto en pantalla (READ - GET /contacto)
+async function cargarMensajes() {
+  if (!listaMensajes) return;
 
   try {
     const respuesta = await fetch(`${API_URL}/contacto`);
-    if (!respuesta.ok) {
-      throw new Error("Error en la respuesta del servidor al consultar mensajes");
-    }
     const mensajes = await respuesta.json();
 
-    listaMensajesContacto.innerHTML = "";
+    listaMensajes.innerHTML = "";
 
+    const total = Array.isArray(mensajes) ? mensajes.length : 0;
     if (contadorMensajes) {
-      contadorMensajes.textContent = `${mensajes.length} ${mensajes.length === 1 ? "mensaje" : "mensajes"}`;
+      contadorMensajes.textContent = `${total} ${total === 1 ? "mensaje" : "mensajes"}`;
     }
-
-    // Mostrar u ocultar el botón de borrar todos los mensajes
     if (btnVaciarMensajes) {
-      btnVaciarMensajes.style.display = mensajes.length > 0 ? "inline-flex" : "none";
+      btnVaciarMensajes.style.display = total > 0 ? "inline-flex" : "none";
     }
 
-    if (mensajes.length === 0) {
-      listaMensajesContacto.innerHTML = `
-        <div class="sin-mensajes">
-          <p>No hay mensajes registrados aún. Envía el primero con el formulario de arriba.</p>
-        </div>
-      `;
+    if (!Array.isArray(mensajes) || mensajes.length === 0) {
+      listaMensajes.innerHTML =
+        "<p class='sin-mensajes'>No hay mensajes registrados aún en la base de datos.</p>";
       return;
     }
 
     mensajes.forEach((msg) => {
-      const elemento = document.createElement("div");
-      elemento.classList.add("mensaje-tarjeta");
+      const correoMostrar = msg.correo || msg.email || "";
+      const inicial = msg.nombre ? msg.nombre.charAt(0).toUpperCase() : "?";
 
-      const inicial = msg.nombre ? msg.nombre.trim().charAt(0).toUpperCase() : "?";
+      const tarjeta = document.createElement("div");
+      tarjeta.classList.add("mensaje-tarjeta");
 
-      elemento.innerHTML = `
+      tarjeta.innerHTML = `
         <div class="mensaje-cabecera">
           <div class="mensaje-autor">
             <div class="mensaje-avatar">${inicial}</div>
             <div class="mensaje-autor-info">
-              <h3>${escaparHTML(msg.nombre)}</h3>
-              <a href="mailto:${escaparHTML(msg.correo)}" class="mensaje-correo">${escaparHTML(msg.correo)}</a>
+              <h3>${msg.nombre}</h3>
+              <a href="mailto:${correoMostrar}" class="mensaje-correo">${correoMostrar}</a>
             </div>
           </div>
           <div class="mensaje-acciones">
             <span class="mensaje-id">#${msg.id}</span>
-            <button class="btn-eliminar-mensaje" onclick="eliminarMensajeContacto(${msg.id})" title="Eliminar este mensaje">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-              Eliminar
-            </button>
+            <button class="btn-eliminar-mensaje" onclick="eliminarMensaje(${msg.id})">Eliminar</button>
           </div>
         </div>
         <div class="mensaje-cuerpo">
-          <div class="mensaje-asunto"><strong>Asunto:</strong> ${escaparHTML(msg.asunto)}</div>
-          <p class="mensaje-texto">${escaparHTML(msg.mensaje)}</p>
+          <div class="mensaje-asunto"><strong>Asunto:</strong> ${msg.asunto}</div>
+          <div class="mensaje-texto">${msg.mensaje}</div>
         </div>
       `;
 
-      listaMensajesContacto.appendChild(elemento);
+      listaMensajes.appendChild(tarjeta);
     });
   } catch (error) {
-    console.error("Error al cargar mensajes de contacto:", error);
-    listaMensajesContacto.innerHTML = `
-      <div class="sin-mensajes" style="color: #ef4444; border-color: #fca5a5;">
-        <p>No fue posible conectar con el servidor para cargar los mensajes.</p>
-      </div>
-    `;
-    if (btnVaciarMensajes) {
-      btnVaciarMensajes.style.display = "none";
-    }
+    console.error("Error al cargar los mensajes:", error);
+    listaMensajes.innerHTML =
+      "<p style='color: #dc2626;'>Error al conectar con el servidor para obtener los mensajes.</p>";
   }
 }
 
-// 7. Eliminar un mensaje de contacto individual (DELETE)
-async function eliminarMensajeContacto(id) {
-  const confirmar = confirm(`¿Estás seguro de que deseas eliminar el mensaje #${id}?`);
+// 7. Eliminar un mensaje de contacto (DELETE /contacto/:id)
+async function eliminarMensaje(id) {
+  const confirmar = confirm("¿Deseas eliminar este mensaje de contacto?");
   if (!confirmar) return;
 
   try {
@@ -299,54 +366,41 @@ async function eliminarMensajeContacto(id) {
       method: "DELETE",
     });
 
-    if (!respuesta.ok) {
-      const errorData = await respuesta.json().catch(() => ({}));
-      throw new Error(errorData.mensaje || "Error al eliminar el mensaje");
+    if (respuesta.ok) {
+      cargarMensajes();
+    } else {
+      alert("No se pudo eliminar el mensaje.");
     }
-
-    cargarMensajesContacto(); // Refrescar la lista de mensajes
   } catch (error) {
     console.error("Error al eliminar mensaje:", error);
-    alert("Hubo un error al eliminar el mensaje de la base de datos.");
   }
 }
 
-// 8. Borrar todos los mensajes de contacto (DELETE ALL)
+// Vaciar todos los mensajes (DELETE /contacto)
 if (btnVaciarMensajes) {
   btnVaciarMensajes.addEventListener("click", async () => {
-    const confirmar = confirm("¿Estás seguro de que deseas borrar TODOS los mensajes de contacto? Esta acción no se puede deshacer.");
+    const confirmar = confirm("¿Deseas eliminar TODOS los mensajes de contacto?");
     if (!confirmar) return;
 
     try {
-      btnVaciarMensajes.disabled = true;
-      btnVaciarMensajes.textContent = "Borrando...";
-
       const respuesta = await fetch(`${API_URL}/contacto`, {
         method: "DELETE",
       });
 
-      if (!respuesta.ok) {
-        const errorData = await respuesta.json().catch(() => ({}));
-        throw new Error(errorData.mensaje || "Error al vaciar los mensajes");
+      if (respuesta.ok) {
+        cargarMensajes();
+      } else {
+        alert("No se pudieron eliminar los mensajes.");
       }
-
-      cargarMensajesContacto(); // Refrescar la lista de mensajes
     } catch (error) {
       console.error("Error al vaciar los mensajes:", error);
-      alert("Hubo un error al eliminar los mensajes.");
-    } finally {
-      if (btnVaciarMensajes) {
-        btnVaciarMensajes.disabled = false;
-        btnVaciarMensajes.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-          </svg>
-          Borrar todos
-        `;
-      }
     }
   });
+}
+
+// Botón para refrescar la lista de mensajes manualmente
+if (btnRecargarMensajes) {
+  btnRecargarMensajes.addEventListener("click", cargarMensajes);
 }
 
 // Menú móvil responsive
@@ -360,4 +414,4 @@ if (navToggle && navLinks) {
 
 // Llamados iniciales al cargar la página
 cargarProductos();
-cargarMensajesContacto();
+cargarMensajes();
