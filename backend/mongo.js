@@ -1,5 +1,5 @@
 require("dotenv").config();
-const mongoose = require("mongoose")
+const mongoose = require("mongoose");
 
 //1. Configuracion de la conexion a MongoDB(Local en Compass)
 //En desarrollo local (Mongo Compas) usa 127.0.0.1:27017
@@ -20,16 +20,16 @@ mongoose
 
 //2. Definir el esquema y modelo NoSQL (Coleccion: "resenas")
 
-const resenaShema = new mongoose.Schema({
+const resenaSchema = new mongoose.Schema({
     producto: {
         type: String,
         required: true,
         trim: true,
     },
     cliente: {
-        type: string,
+        type: String,
         required: true,
-        trim, true,
+        trim: true,
     },
     calificacion: {
         type: Number,
@@ -38,25 +38,25 @@ const resenaShema = new mongoose.Schema({
         max: 5,
     },
     comentario: {
-        type:  string,
+        type: String,
         required: true,
         trim: true,
     },
     etiquetas: {
-        type: [string],
+        type: [String],
         default: [],
     },
     detalles: {
-        pros: {type: string, default: "", trim: true},
-        contras: {type: string, default: "", trim: true},
+        pros: { type: String, default: "", trim: true },
+        contras: { type: String, default: "", trim: true },
     },
     fecha: {
-        type: date,
-        default: date.now
+        type: Date,
+        default: Date.now,
     }
-})
+});
 
 //Creamos el modelo del sena que apuntará a la conexión
-const Resena = mongoose.model("Resena", resenaSchema, "resena"),
+const Resena = mongoose.model("Resena", resenaSchema, "resena");
 
 module.exports = Resena;

@@ -3,7 +3,7 @@ const mysql = require("mysql2");
 
 //Configuración de la conexión de la BD (soporta prefijos DB_ y BD_)
 const host = (process.env.DB_HOST || process.env.BD_HOST || "localhost").trim();
-const port = Number(process.env.DB_PORT || process.env.BD_PORT) || 3307;
+const port = Number(process.env.DB_PORT || process.env.BD_PORT) || 3306;
 const user = (process.env.DB_USER || process.env.BD_USER || "root").trim();
 const password = (process.env.DB_PASSWORD || process.env.BD_PASSWORD || "").trim();
 const database = (process.env.DB_NAME || process.env.BD_NAME || "tienda").trim();

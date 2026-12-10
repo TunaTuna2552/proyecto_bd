@@ -12,21 +12,29 @@ app.use(cors()); // Permitir peticiones desde el frontend
 //Aplicamos el ,imite a 10MB para el envio de imágenes en Base64 hacia cloudinary
 app.use(express.json({ limit: "10mb" })); // Habilitar la lectura de datos en formato JSON en el cuerpo (req.body)
 
-// verificar al iniciar que la tabla 'productos' en MySQL tenga la columna imagen_url
+async function inicializarBaseDatos() {
+  await conexion.promise().query(`
+    CREATE TABLE IF NOT EXISTS productos (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      nombre VARCHAR(255) NOT NULL,
+      precio DECIMAL(10,2) NOT NULL,
+      stock INT NOT NULL,
+      imagen_url VARCHAR(500) DEFAULT NULL
+    )
+  `);
 
-conexion.query("SHOW COLUMNS FROM productos LIKE 'imagen_url'",
-  (err, resultados) => {
-    if (!err && Array.isArray(resultados) && resultados.length === 0) {
-      conexion.query(
-        "ALTER TABLE productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL",
-        (errAlter) => {
-          if (!errAlter) {
-            console.log("Columna 'imagenurl' verificada/agregada en la tabla 'productos'");
-          }
-        }
-      );
-    }
-  });
+  await conexion.promise().query(`
+    CREATE TABLE IF NOT EXISTS formulario (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      nombre VARCHAR(255) NOT NULL,
+      asunto VARCHAR(255) NOT NULL,
+      correo VARCHAR(255) NOT NULL,
+      mensaje TEXT NOT NULL
+    )
+  `);
+
+  console.log("Tablas MySQL verificadas");
+}
 
 // Ruta de prueba
 app.get("/", (req, res) => {
@@ -216,7 +224,7 @@ app.get("/resenas", async(req, res) => {
 //9. Crear una nueva reseña (CREATE)
 app.post("/resenas", async(req, res) => {
   try {
-    const {producto, cliente, caificacion, comentario, etiquetas, detalles} = req.body;
+    const {producto, cliente, calificacion, comentario, etiquetas, detalles} = req.body;
     if (!producto || !cliente || !calificacion || !comentario) {
       return res
       .status(400)
@@ -227,19 +235,20 @@ app.post("/resenas", async(req, res) => {
       cliente,
       calificacion: Number(calificacion),
       comentario,
-      etiquetas: {
+      etiquetas: Array.isArray(etiquetas) ? etiquetas : [],
+      detalles: {
         pros: detalles?.pros || "",
         contras: detalles?.contras || "",
       },
     });
-    const resenasGuardar = await nuevaResena.save();
+    const resenaGuardada = await nuevaResena.save();
     res.status(201).json({
-      mensaje="Reseña registrada correctamente",
+      mensaje: "Reseña registrada correctamente",
       id: resenaGuardada._id,
       documento: resenaGuardada,
     });
   } catch (error) {
-    consolo.error("Error al crear reseña", error);
+    console.error("Error al crear reseña", error);
     res.status(500).json({mensaje: "Error al guardar la reseña"});
   }
 });
@@ -248,9 +257,9 @@ app.post("/resenas", async(req, res) => {
 app.put("/resenas/:id", async (req, res) => {
   try {
     const id = req.params.id;
-    const (producto, cliente, calificacion, comentario, etiqueta, detalles) = req.body;
+    const {producto, cliente, calificacion, comentario, etiquetas, detalles} = req.body;
 
-    const resenaActulizar = Await Resena.findByIdAndUpdate(
+    const resenaActualizada = await Resena.findByIdAndUpdate(
       id, 
       {
         producto, 
@@ -281,7 +290,7 @@ app.put("/resenas/:id", async (req, res) => {
 
 
 //11. Eliminar una reseña tambien por su _id(DELETE)
-app.delete("/resenas/:id", asyc (req, res) => {
+app.delete("/resenas/:id", async (req, res) => {
   try {
     const id = req.params.id;
     const resenaEliminada = await Resena.findByIdAndDelete(id);
@@ -299,6 +308,13 @@ app.delete("/resenas/:id", asyc (req, res) => {
 
 // Iniciar servidor en el puerto 3000
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
-});
+inicializarBaseDatos()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("No se pudo inicializar MySQL:", error.message);
+    process.exit(1);
+  });
