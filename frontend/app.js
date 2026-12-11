@@ -411,6 +411,7 @@ if (navToggle && navLinks) {
     navLinks.classList.toggle("abierto");
   });
 }
+// ============================================================================
 // MÓDULO DE RESEÑAS DE PRODUCTOS (CRUD)
 // ============================================================================
 
@@ -576,31 +577,25 @@ if (formularioResena) {
     };
 
     try {
-      let respuesta;
       if (id) {
-        respuesta = await fetch(`${API_URL}/resenas/${id}`, {
+        await fetch(`${API_URL}/resenas/${id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datosResena),
         });
       } else {
-        respuesta = await fetch(`${API_URL}/resenas`, {
+        await fetch(`${API_URL}/resenas`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datosResena),
         });
       }
 
-      const resultado = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) {
-        throw new Error(resultado.mensaje || "No se pudo guardar la reseña");
-      }
-
       cancelarEdicionResena();
-      await cargarResenas();
+      cargarResenas();
     } catch (error) {
       console.error("Error al guardar la reseña:", error);
-      alert(error.message || "No se pudo guardar la reseña. Verifica que el backend esté activo.");
+      alert("No se pudo guardar la reseña. Verifica que el backend esté activo.");
     }
   });
 }
@@ -629,4 +624,3 @@ async function eliminarResena(id) {
 cargarProductos();
 cargarMensajes();
 cargarResenas();
-
