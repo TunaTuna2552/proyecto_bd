@@ -577,22 +577,23 @@ if (formularioResena) {
     };
 
     try {
-      if (id) {
-        await fetch(`${API_URL}/resenas/${id}`, {
-          method: "PUT",
+      const respuesta = await fetch(
+        id ? `${API_URL}/resenas/${id}` : `${API_URL}/resenas`,
+        {
+          method: id ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(datosResena),
-        });
-      } else {
-        await fetch(`${API_URL}/resenas`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(datosResena),
-        });
+        }
+      );
+
+      const resultado = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok) {
+        alert("Aviso: " + (resultado.mensaje || "No se pudo guardar la reseña."));
+        return;
       }
 
       cancelarEdicionResena();
-      cargarResenas();
+      await cargarResenas();
     } catch (error) {
       console.error("Error al guardar la reseña:", error);
       alert("No se pudo guardar la reseña. Verifica que el backend esté activo.");
@@ -606,15 +607,21 @@ async function eliminarResena(id) {
   if (!confirmar) return;
 
   try {
-    await fetch(`${API_URL}/resenas/${id}`, {
+    const respuesta = await fetch(`${API_URL}/resenas/${id}`, {
       method: "DELETE",
     });
+
+    if (!respuesta.ok) {
+      const resultado = await respuesta.json().catch(() => ({}));
+      alert("Aviso: " + (resultado.mensaje || "No se pudo eliminar la reseña."));
+      return;
+    }
 
     if (resenaIdInput && resenaIdInput.value === id) {
       cancelarEdicionResena();
     }
 
-    cargarResenas();
+    await cargarResenas();
   } catch (error) {
     console.error("Error al eliminar la reseña:", error);
   }

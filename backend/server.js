@@ -259,6 +259,12 @@ app.put("/resenas/:id", async (req, res) => {
     const id = req.params.id;
     const {producto, cliente, calificacion, comentario, etiquetas, detalles} = req.body;
 
+    if (!producto || !cliente || !calificacion || !comentario) {
+      return res
+        .status(400)
+        .json({mensaje: "Producto, cliente, calificación y comentario son obligatorios"});
+    }
+
     const resenaActualizada = await Resena.findByIdAndUpdate(
       id, 
       {
@@ -272,7 +278,7 @@ app.put("/resenas/:id", async (req, res) => {
           contras: detalles?.contras || "",
         },
       },
-      {new: true, runValidators: true}
+      {returnDocument: "after", runValidators: true}
     );
     if ( !resenaActualizada) {
       return res.status(404).json({mensaje: "Reseña no encontrada"});
