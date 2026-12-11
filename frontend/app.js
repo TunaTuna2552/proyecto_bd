@@ -3,7 +3,7 @@ const API_URL =
   window.location.hostname === "127.0.0.1" ||
   window.location.protocol === "file:"
     ? "http://localhost:3000"
-    : "https://proyecto-bd-3k8n.onrender.com";
+    : "https://proyecto-bd-cjn8.onrender.com";
 
 // Elementos del DOM
 const listaProductos = document.getElementById("listaProductos");
@@ -195,10 +195,14 @@ if (formulario) {
         }),
       });
 
-      const datos = await respuesta.json();
+      const datos = await respuesta.json().catch(() => ({}));
 
       if (!respuesta.ok) {
-        alert("Aviso: " + (datos.mensaje || "No se pudo guardar el producto."));
+        const mensajeError =
+          respuesta.status === 413
+            ? "La imagen es demasiado pesada (límite máximo ~7 MB)."
+            : datos.mensaje || `No se pudo guardar el producto (Error ${respuesta.status}).`;
+        alert("Aviso: " + mensajeError);
         return;
       }
 
@@ -265,7 +269,7 @@ if (formContacto) {
       const respuesta = await fetch(`${API_URL}/contacto`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, correo, asunto, mensaje }),
+        body: JSON.stringify({ nombre, email, asunto, mensaje }),
       });
 
       const datos = await respuesta.json();

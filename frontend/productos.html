@@ -6,36 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MiTienda Tech — Productos</title>
 
-  <!-- Tipografías Cyber-Luxe: Plus Jakarta Sans & Space Grotesk -->
+  <!-- Fuente moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-  <!-- ===== FONDO AMBIENTAL NEON AURORA ===== -->
-  <div class="aurora-bg" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-  </div>
-
   <!-- ===== BARRA DE NAVEGACIÓN (NAVBAR) ===== -->
   <header class="navbar">
     <div class="contenedor nav-contenido">
-      <a href="index.html" class="logo">
-        <span class="logo-icono" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </span>
-        Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span>
-      </a>
+      <a href="index.html" class="logo">Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span></a>
 
       <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -57,74 +41,44 @@
   <!-- ===== CONTENIDO PRINCIPAL ===== -->
   <main class="contenedor">
     <div class="encabezado-principal">
-      <span class="badge-seccion">
-        <span class="pulso-dot"></span>
-        INVENTARIO CLOUD &amp; MYSQL EN TIEMPO REAL
-      </span>
-      <h1>Gestión de <span class="texto-gradiente">Catálogo Tech</span></h1>
-      <p>
-        Administra hardware, periféricos y equipos de alto rendimiento con almacenamiento relacional en MySQL y entrega multimedia optimizada vía Cloudinary.
-      </p>
-
-      <div class="stats-strip">
-        <div class="stat-pill">
-          <strong>MySQL</strong>
-          <span>Persistencia relacional</span>
-        </div>
-        <div class="stat-pill">
-          <strong>Cloudinary</strong>
-          <span>CDN de imágenes HD</span>
-        </div>
-        <div class="stat-pill">
-          <strong>CRUD Live</strong>
-          <span>Sincronización instantánea</span>
-        </div>
-      </div>
+      <h1>Sistema de Gestión de Productos</h1>
+      <p>Panel de control conectado a MySQL y Express</p>
     </div>
 
     <div class="panel-tienda">
-      <!-- SECCIÓN 1: Formulario de Registro / Edición -->
+      <!-- SECCIÓN 1: Formulario de Registro -->
       <section class="tarjeta" id="registro">
-        <div class="tarjeta-cabecera">
-          <div class="tarjeta-icono" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-              <line x1="12" y1="22.08" x2="12" y2="12"></line>
-            </svg>
-          </div>
-          <h2 id="tituloFormulario">Registrar Producto</h2>
-        </div>
+        <h2 id="tituloFormulario">Registrar Producto</h2>
 
         <form id="formularioProducto">
-          <!-- Campos ocultos para almacenar el ID y la URL actual de imagen en caso de edición -->
+          <!-- Campo oculto para almacenar el ID y la URL actual de imagen en caso de edición -->
           <input type="hidden" id="productoId" value="" />
           <input type="hidden" id="imagenUrlActual" value="" />
 
           <div class="campo">
             <label for="nombre">Nombre del producto:</label>
-            <input type="text" id="nombre" placeholder="Ej: Laptop Gamer RTX 4070" required />
+            <input type="text" id="nombre" placeholder="Ej: Camiseta básica" required />
           </div>
 
           <div class="campo">
             <label for="precio">Precio ($):</label>
-            <input type="number" id="precio" step="0.01" placeholder="Ej: 4850000" required />
+            <input type="number" id="precio" step="0.01" placeholder="Ej: 25000" required />
           </div>
 
           <div class="campo">
             <label for="stock">Stock (cantidad):</label>
-            <input type="number" id="stock" placeholder="Ej: 15" required />
+            <input type="number" id="stock" placeholder="Ej: 10" required />
           </div>
 
           <div class="campo">
             <label for="imagenArchivo">Imagen del producto</label>
-            <input type="file" id="imagenArchivo" accept="image/*" class="input-archivo" />
-            <small class="ayuda-campo">Selecciona una imagen HD desde tu galería para subir a Cloudinary</small>
+            <input type="file" id="imagenArchivo" accept="image/*" class="input-archivo">
+            <small class="ayuda-campo">Puedes elegir una imagen de tu galeria</small>
           </div>
 
-          <!-- Contenedor de vista previa de la imagen seleccionada o actual -->
+          <!--Contenedor de vista previa de la imagen seleccionada actual-->
           <div id="contenedorVistaPrevia" class="vista-previa-contenedor" style="display: none;">
-            <img id="vistaPreviaImagen" src="" alt="Vista previa del producto" />
+            <img id="vistaPreviaImagen" src="" alt="Vista previa del producto">
             <span id="textoVistaPrevia">Imagen seleccionada</span>
           </div>
 
@@ -135,22 +89,11 @@
         </form>
       </section>
 
-      <!-- SECCIÓN 2: Catálogo de Productos -->
+      <!-- SECCIÓN 2: Lista de Productos -->
       <section class="tarjeta" id="productos">
-        <div class="tarjeta-cabecera">
-          <div class="tarjeta-icono" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            </svg>
-          </div>
-          <h2>Catálogo de Productos</h2>
-        </div>
-
+        <h2>Lista de Productos</h2>
         <div id="listaProductos" class="lista-productos">
-          <!-- Los productos se cargan dinámicamente desde app.js -->
+          <!-- Los productos se cargan desde app.js -->
         </div>
       </section>
     </div>
@@ -159,38 +102,7 @@
   <!-- ===== PIE DE PÁGINA (FOOTER) ===== -->
   <footer class="footer">
     <div class="contenedor footer-contenido">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="index.html" class="logo">
-            <span class="logo-icono" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-            </span>
-            Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span>
-          </a>
-          <p>Plataforma tecnológica híbrida de nueva generación con catálogo cloud e inventario en tiempo real.</p>
-        </div>
-
-        <nav class="footer-nav" aria-label="Navegación del pie de página">
-          <a href="index.html">Inicio</a>
-          <a href="productos.html">Productos</a>
-          <a href="resenas.html">Reseñas</a>
-          <a href="contacto.html">Contacto</a>
-        </nav>
-
-        <div class="footer-badges" aria-label="Tecnologías del proyecto">
-          <span class="tech-pill">Node.js</span>
-          <span class="tech-pill">Express</span>
-          <span class="tech-pill">MySQL</span>
-          <span class="tech-pill">MongoDB</span>
-          <span class="tech-pill">Cloudinary</span>
-        </div>
-      </div>
-
-      <div class="footer-copy">
-        <p>&copy; 2026 MiTienda Tech — Ecosistema Digital Full-Stack.</p>
-      </div>
+      <p>&copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y MySQL.</p>
     </div>
   </footer>
 

@@ -6,36 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MiTienda Tech — Reseñas</title>
 
-  <!-- Tipografías Cyber-Luxe: Plus Jakarta Sans & Space Grotesk -->
+  <!-- Fuente moderna -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
-  <!-- ===== FONDO AMBIENTAL NEON AURORA ===== -->
-  <div class="aurora-bg" aria-hidden="true">
-    <span class="orb orb-1"></span>
-    <span class="orb orb-2"></span>
-    <span class="orb orb-3"></span>
-  </div>
-
   <!-- ===== BARRA DE NAVEGACIÓN (NAVBAR) ===== -->
   <header class="navbar">
     <div class="contenedor nav-contenido">
-      <a href="index.html" class="logo">
-        <span class="logo-icono" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </span>
-        Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span>
-      </a>
+      <a href="index.html" class="logo">Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span></a>
 
       <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -57,44 +41,14 @@
   <!-- ===== CONTENIDO PRINCIPAL ===== -->
   <main class="contenedor">
     <div class="encabezado-principal">
-      <span class="badge-seccion">
-        <span class="pulso-dot"></span> COMUNIDAD VERIFICADA • MONGODB
-      </span>
-      <h1>Experiencias y <span class="texto-gradiente">Reseñas Reales</span></h1>
-      <p>Conoce el veredicto de nuestra comunidad tecnológica y comparte tu calificación detallada en tiempo real.</p>
+      <h1>Reseñas y Opiniones del Cliente</h1>
+      <p>Conoce la experiencia de nuestros compradores y comparte tu calificación</p>
     </div>
-
-    <!-- Banner Resumen de Calificaciones de la Comunidad -->
-    <section class="resumen-resenas-banner" aria-label="Resumen de satisfacción de clientes">
-      <div>
-        <div class="rating-big">4.9 / 5.0</div>
-        <div class="rating-estrellas-big" aria-label="Cinco estrellas">★★★★★</div>
-      </div>
-
-      <div>
-        <strong>Satisfacción Verificada por Compradores</strong>
-        <p>Opiniones dinámicas almacenadas en MongoDB con valoración de pros, contras y etiquetas de uso real.</p>
-      </div>
-
-      <div class="rating-tags-cloud" aria-label="Etiquetas destacadas de la comunidad">
-        <span class="tech-pill">#CalidadPremium</span>
-        <span class="tech-pill">#EnvíoRápido</span>
-        <span class="tech-pill">#GarantíaReal</span>
-        <span class="tech-pill">#SetupPro</span>
-      </div>
-    </section>
 
     <div class="panel-tienda">
       <!-- SECCIÓN 1: Formulario CRUD de Reseñas -->
       <section class="tarjeta" id="registroResena">
-        <div class="tarjeta-cabecera">
-          <div class="tarjeta-icono" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-            </svg>
-          </div>
-          <h2 id="tituloFormularioResena">Registrar Reseña</h2>
-        </div>
+        <h2 id="tituloFormularioResena">Registrar Reseña</h2>
 
         <form id="formularioResena">
           <!-- Campo oculto para almacenar el identificador en caso de edición -->
@@ -102,7 +56,7 @@
 
           <div class="campo">
             <label for="resenaProducto">Nombre del producto:</label>
-            <input type="text" id="resenaProducto" placeholder="Ej: Teclado Mecánico RGB Wireless" required />
+            <input type="text" id="resenaProducto" placeholder="Ej: Teclado USB Ergonómico" required />
           </div>
 
           <div class="campo">
@@ -123,17 +77,17 @@
 
           <div class="campo">
             <label for="resenaEtiquetas">Etiquetas destacadas (separadas por coma):</label>
-            <input type="text" id="resenaEtiquetas" placeholder="Ej: Envío rápido, buena calidad, setup pro" />
+            <input type="text" id="resenaEtiquetas" placeholder="Ej: Envío rápido, buena calidad, recomendado" />
           </div>
 
           <div class="campo">
             <label for="resenaPros">Aspectos positivos (Pros):</label>
-            <input type="text" id="resenaPros" placeholder="Ej: Materiales premium y respuesta ultrarrápida" />
+            <input type="text" id="resenaPros" placeholder="Ej: Excelente material y muy cómodo" />
           </div>
 
           <div class="campo">
             <label for="resenaContras">Aspectos a mejorar (Contras):</label>
-            <input type="text" id="resenaContras" placeholder="Ej: El cable trenzado podría ser más largo" />
+            <input type="text" id="resenaContras" placeholder="Ej: El cable podría ser más largo" />
           </div>
 
           <div class="campo">
@@ -150,15 +104,7 @@
 
       <!-- SECCIÓN 2: Lista de Reseñas -->
       <section class="tarjeta" id="seccionListaResenas">
-        <div class="tarjeta-cabecera">
-          <div class="tarjeta-icono" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg>
-          </div>
-          <h2>Opiniones Publicadas</h2>
-        </div>
-
+        <h2>Opiniones Publicadas</h2>
         <div id="listaResenas" class="listaResenas">
           <!-- Las reseñas se cargan dinámicamente desde app.js -->
         </div>
@@ -169,38 +115,7 @@
   <!-- ===== PIE DE PÁGINA (FOOTER) ===== -->
   <footer class="footer">
     <div class="contenedor footer-contenido">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="index.html" class="logo">
-            <span class="logo-icono" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-            </span>
-            Mi<strong>Tienda</strong> <span class="logo-badge">Tech</span>
-          </a>
-          <p>Equipamiento tecnológico de nueva generación con arquitectura híbrida SQL &amp; NoSQL en la nube.</p>
-        </div>
-
-        <nav class="footer-nav" aria-label="Enlaces rápidos">
-          <a href="index.html">Inicio</a>
-          <a href="productos.html">Productos</a>
-          <a href="resenas.html">Reseñas</a>
-          <a href="contacto.html">Contacto</a>
-        </nav>
-
-        <div class="footer-badges" aria-label="Stack tecnológico">
-          <span class="tech-pill">Node.js</span>
-          <span class="tech-pill">Express</span>
-          <span class="tech-pill">MySQL</span>
-          <span class="tech-pill">MongoDB</span>
-          <span class="tech-pill">Cloudinary</span>
-        </div>
-      </div>
-
-      <div class="footer-copy">
-        <p>&copy; 2026 MiTienda Tech — Comunidad verificada de opiniones y tecnología.</p>
-      </div>
+      <p>&copy; 2026 MiTienda Tech — Opiniones y calificaciones de clientes.</p>
     </div>
   </footer>
 
