@@ -269,10 +269,10 @@ if (formContacto) {
       const respuesta = await fetch(`${API_URL}/contacto`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, email, asunto, mensaje }),
+        body: JSON.stringify({ nombre, correo, email: correo, asunto, mensaje }),
       });
 
-      const datos = await respuesta.json();
+      const datos = await respuesta.json().catch(() => ({}));
 
       if (respuesta.ok) {
         const avisoExito = document.getElementById("mensajeExito");

@@ -17,7 +17,7 @@ async function inicializarBaseDatos() {
     CREATE TABLE IF NOT EXISTS productos (
       id INT AUTO_INCREMENT PRIMARY KEY,
       nombre VARCHAR(255) NOT NULL,
-      precio DECIMAL(10,2) NOT NULL,
+      precio DECIMAL(14,2) NOT NULL,
       stock INT NOT NULL,
       imagen_url VARCHAR(500) DEFAULT NULL
     )
@@ -73,20 +73,23 @@ app.post("/productos", async (req, res) => {
     conexion.query(sql, valores, (error, resultado) => {
       if (error) {
         console.error("Error al insertar:", error);
-        return res.status(500).json({ mensaje: "Error al crear el producto" });
+        return res.status(500).json({
+          mensaje: "Error al crear el producto: " + (error.sqlMessage || error.message),
+        });
       }
 
       res.status(201).json({
         mensaje: "Producto creado correctamente",
         id: resultado.insertId,
+        imagen_url: urlImagenFinal,
       });
     });
 
   } catch (error) {
-    console.error("Error al subir imagen o crear producto", error.message);
+    console.error("Error al subir imagen o crear producto", error.message || error);
     res.status(500).json({
-      mensaje: error.message || "Error al subir la imagen a Cloudinary",
-    })
+      mensaje: error.message || error?.error?.message || "Error al subir la imagen a Cloudinary",
+    });
   }
 });
 
@@ -139,14 +142,15 @@ app.delete("/productos/:id", (req, res) => {
 
 // 5. Guardar un mensaje de contacto (CREATE en formulario)
 app.post("/contacto", (req, res) => {
-  const { nombre, asunto, correo, mensaje } = req.body;
+  const { nombre, asunto, correo, email, mensaje } = req.body;
+  const correoFinal = (correo || email || "").trim();
 
-  if (!nombre || !asunto || !correo || !mensaje) {
+  if (!nombre || !asunto || !correoFinal || !mensaje) {
     return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
   }
 
   const sql = "INSERT INTO formulario (nombre, asunto, correo, mensaje) VALUES (?, ?, ?, ?)";
-  const valores = [nombre, asunto, correo, mensaje];
+  const valores = [nombre, asunto, correoFinal, mensaje];
 
   conexion.query(sql, valores, (error, resultado) => {
     if (error) {
